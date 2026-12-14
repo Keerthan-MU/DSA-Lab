@@ -1,0 +1,134 @@
+#include <stdio.h>
+#include <stdlib.h>
+#define MAX_BOOKS 100
+
+typedef struct Book {
+    int Book_ID, Status;              /* 1 = Available, 0 = Issued */
+    char Title[80], Author[80];
+    float Price;
+} Book;
+
+Book *books = NULL;
+int count = 0;
+
+void clearLine(void)
+{
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) { }
+}
+
+void create(void)
+{
+    int n, i;
+    Book *temp, b;
+
+    printf("Number of books to add: ");
+    if (scanf("%d", &n) != 1 || n <= 0 || n > MAX_BOOKS - count) {
+        printf("Invalid count. Space for %d more books.\n", MAX_BOOKS - count);
+        clearLine();
+        return;
+    }
+    temp = (Book *)realloc(books, (count + n) * sizeof(Book));
+    if (temp == NULL) {
+        puts("Memory allocation failed.");
+        return;
+    }
+    books = temp;
+    for (i = 0; i < n; i++) {
+        printf("\nBook %d\nID: ", count + 1);
+        if (scanf("%d", &b.Book_ID) != 1) {
+            clearLine();
+            puts("Invalid ID. Entry cancelled.");
+            return;
+        }
+        printf("Title: ");
+        if (scanf(" %79[^\n]", b.Title) != 1) return;
+        clearLine();
+        printf("Author: ");
+        if (scanf(" %79[^\n]", b.Author) != 1) return;
+        clearLine();
+        printf("Price: ");
+        if (scanf("%f", &b.Price) != 1 || b.Price < 0) {
+            clearLine();
+            puts("Invalid price. Entry cancelled.");
+            return;
+        }
+        b.Status = 1;
+        books[count++] = b;
+    }
+    puts("Book records added.");
+}
+
+void printBook(int i)
+{
+    printf("%d | %s | %s | %.2f | %s\n", books[i].Book_ID,
+           books[i].Title, books[i].Author, books[i].Price,
+           books[i].Status ? "Available" : "Issued");
+}
+
+int findBook(void)
+{
+    int id, i;
+    printf("Enter Book ID: ");
+    if (scanf("%d", &id) != 1) {
+        clearLine();
+        puts("Invalid ID.");
+        return -1;
+    }
+    for (i = 0; i < count; i++)
+        if (books[i].Book_ID == id) return i;
+    puts("Book not found.");
+    return -1;
+}
+
+void display(void)
+{
+    int i;
+    if (!count) { puts("No book records."); return; }
+    puts("ID | Title | Author | Price | Status");
+    for (i = 0; i < count; i++) printBook(i);
+}
+
+void search(void)
+{
+    int i = findBook();
+    if (i != -1) printBook(i);
+}
+
+void issueBook(void)
+{
+    int i = findBook();
+    if (i == -1) return;
+    if (!books[i].Status) puts("Book already issued.");
+    else { books[i].Status = 0; puts("Book issued successfully."); }
+}
+
+void returnBook(void)
+{
+    int i = findBook();
+    if (i == -1) return;
+    if (books[i].Status) puts("Book is already available.");
+    else { books[i].Status = 1; puts("Book returned successfully."); }
+}
+
+int main(void)
+{
+    int choice;
+    do {
+        printf("\n1. Add Book Records\n2. Display All Book Records"
+               "\n3. Search Book by Book ID\n4. Issue a Book"
+               "\n5. Return a Book\n6. Exit\nChoice: ");
+        if (scanf("%d", &choice) != 1) break;
+        switch (choice) {
+            case 1: create(); break;
+            case 2: display(); break;
+            case 3: search(); break;
+            case 4: issueBook(); break;
+            case 5: returnBook(); break;
+            case 6: break;
+            default: puts("Invalid choice.");
+        }
+    } while (choice != 6);
+    free(books);
+    return 0;
+}
